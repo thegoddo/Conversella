@@ -20,6 +20,12 @@ const FOCUS = "outline-offset-3 outline-blue focus-visible:outline-3";
 const FOCUS_INSIDE =
   "outline-offset-3 outline-blue has-[input:focus-visible]:outline-3";
 
+// The screen is sized from the window height so that it fits without scrolling.
+// These tighten on short windows, and the avatar takes whatever height is left.
+const GAP = "gap-[clamp(0.5rem,1.8dvh,1.25rem)]";
+const ROW = "min-h-[clamp(3rem,9dvh,5.5rem)]";
+const ROW_TEXT = "text-base leading-tight sm:text-lg sm:leading-tight";
+
 export function StartScreen() {
   const [avatar, setAvatar] = useState<AvatarId | null>(null);
   const [apiKey, setApiKey] = useState("");
@@ -112,32 +118,39 @@ export function StartScreen() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
+    <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-4 py-[clamp(0.75rem,2.5dvh,2rem)] sm:px-6">
       <h1 className="sr-only">Set up your practice session</h1>
 
-      <form onSubmit={start} noValidate className="flex flex-col gap-4">
-        <div className="mb-4 flex flex-col items-center">
-          <button
-            ref={avatarButton}
-            type="button"
-            onClick={() => avatarDialog.current?.showModal()}
-            aria-label={
-              selectedAvatar
-                ? `Change avatar, ${selectedAvatar.name} selected`
-                : "Select avatar"
-            }
-            aria-haspopup="dialog"
-            aria-describedby={errors.avatar ? "avatar-error" : undefined}
-            className={`size-48 cursor-pointer rounded-full border-2 border-blue bg-cyan/20 text-lg font-bold transition-colors hover:bg-cyan/40 sm:size-56 ${FOCUS}`}
-          >
-            {selectedAvatar ? (
-              <AvatarPortrait key={selectedAvatar.id} {...selectedAvatar} />
-            ) : (
-              "Select avatar"
-            )}
-          </button>
+      <form
+        onSubmit={start}
+        noValidate
+        className={`flex flex-1 flex-col justify-center ${GAP}`}
+      >
+        <div className="flex max-h-88 flex-1 flex-col items-center">
+          {/* Absolute, so the circle fills the leftover height instead of setting it. */}
+          <div className="relative min-h-32 w-full flex-1">
+            <button
+              ref={avatarButton}
+              type="button"
+              onClick={() => avatarDialog.current?.showModal()}
+              aria-label={
+                selectedAvatar
+                  ? `Change avatar, ${selectedAvatar.name} selected`
+                  : "Select avatar"
+              }
+              aria-haspopup="dialog"
+              aria-describedby={errors.avatar ? "avatar-error" : undefined}
+              className={`absolute inset-0 m-auto aspect-square h-full max-h-[min(20rem,100vw-2rem)] cursor-pointer rounded-full border-2 border-blue bg-cyan/20 text-[clamp(1rem,2.5dvh,1.125rem)] font-bold transition-colors hover:bg-cyan/40 ${FOCUS}`}
+            >
+              {selectedAvatar ? (
+                <AvatarPortrait key={selectedAvatar.id} {...selectedAvatar} />
+              ) : (
+                "Select avatar"
+              )}
+            </button>
+          </div>
           {selectedAvatar && (
-            <p aria-hidden="true" className="mt-2 font-bold">
+            <p aria-hidden="true" className="mt-1 font-bold">
               {selectedAvatar.name}
             </p>
           )}
@@ -146,7 +159,7 @@ export function StartScreen() {
 
         <div>
           <div
-            className={`rounded-2xl border-2 border-blue px-5 py-3 ${FOCUS_INSIDE}`}
+            className={`rounded-2xl border-2 border-blue px-4 py-[clamp(0.125rem,0.8dvh,0.75rem)] sm:px-5 ${FOCUS_INSIDE}`}
           >
             <div className="flex items-baseline justify-between gap-4">
               <label htmlFor="api-key" className="font-bold">
@@ -156,12 +169,12 @@ export function StartScreen() {
                 href="https://aistudio.google.com/apikey"
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`rounded-sm text-sm text-blue underline underline-offset-3 ${FOCUS}`}
+                className={`relative rounded-sm text-sm text-blue underline underline-offset-3 ${FOCUS}`}
               >
                 Get a Gemini key
               </a>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="-my-1 flex items-center gap-3">
               {/* No name attribute, so the key can never end up in a form URL. */}
               <input
                 ref={keyInput}
@@ -178,13 +191,13 @@ export function StartScreen() {
                 spellCheck={false}
                 aria-invalid={Boolean(errors.apiKey)}
                 aria-describedby={errors.apiKey ? "api-key-error" : undefined}
-                className="h-10 min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink/65"
+                className="h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink/65"
               />
               <button
                 type="button"
                 onClick={() => setShowKey((shown) => !shown)}
                 aria-label={showKey ? "Hide API key" : "Show API key"}
-                className={`cursor-pointer rounded-sm px-1 py-2 text-sm font-bold text-blue ${FOCUS}`}
+                className={`min-h-11 min-w-11 cursor-pointer rounded-sm px-1 text-sm font-bold text-blue ${FOCUS}`}
               >
                 {showKey ? "Hide" : "Show"}
               </button>
@@ -198,11 +211,11 @@ export function StartScreen() {
           className="min-w-0"
         >
           <legend className="sr-only">What do you want to practice?</legend>
-          <div className="grid grid-cols-2 gap-4">
+          <div className={`grid grid-cols-2 ${GAP}`}>
             {PRACTICES.map(({ id, label, wide }, index) => (
               <label
                 key={id}
-                className={`relative flex min-h-20 cursor-pointer items-center justify-center rounded-2xl border-2 border-blue px-3 py-4 text-center text-lg font-bold text-balance transition-colors hover:bg-cyan/20 has-checked:bg-cyan ${wide ? "col-span-2" : ""} ${FOCUS_INSIDE}`}
+                className={`relative flex cursor-pointer items-center justify-center rounded-2xl border-2 border-blue px-2 py-1 text-center font-bold text-balance transition-colors hover:bg-cyan/20 has-checked:bg-cyan ${ROW} ${ROW_TEXT} ${wide ? "col-span-2" : ""} ${FOCUS_INSIDE}`}
               >
                 <input
                   ref={index === 0 ? firstPractice : undefined}
@@ -227,7 +240,7 @@ export function StartScreen() {
 
         <div>
           <div
-            className={`relative flex min-h-20 items-center justify-center gap-4 rounded-2xl border-2 border-dashed border-blue px-5 py-4 transition-colors hover:bg-cyan/20 ${FOCUS_INSIDE}`}
+            className={`relative flex items-center justify-center gap-4 rounded-2xl border-2 border-dashed border-blue px-4 py-0.5 transition-colors hover:bg-cyan/20 sm:px-5 ${ROW} ${FOCUS_INSIDE}`}
           >
             {/* The invisible input fills the box, so clicking and dropping both work. */}
             <input
@@ -242,7 +255,7 @@ export function StartScreen() {
               className="absolute inset-0 size-full cursor-pointer opacity-0"
             />
             <div className="min-w-0 text-center">
-              <label htmlFor="resume" className="text-lg font-bold">
+              <label htmlFor="resume" className={`font-bold ${ROW_TEXT}`}>
                 Upload new resume
               </label>
               <p id="resume-hint" className="truncate text-sm">
@@ -254,7 +267,7 @@ export function StartScreen() {
                 type="button"
                 onClick={removeResume}
                 aria-label={`Remove ${resume.name}`}
-                className={`relative cursor-pointer rounded-sm px-1 py-2 text-sm font-bold text-blue ${FOCUS}`}
+                className={`relative min-h-11 shrink-0 cursor-pointer rounded-sm px-1 text-sm font-bold text-blue ${FOCUS}`}
               >
                 Remove
               </button>
@@ -265,7 +278,7 @@ export function StartScreen() {
 
         <button
           type="submit"
-          className={`min-h-20 cursor-pointer rounded-2xl bg-blue text-2xl font-bold text-white transition-colors hover:bg-ink ${FOCUS}`}
+          className={`cursor-pointer rounded-2xl bg-blue text-xl font-bold text-white transition-colors hover:bg-ink sm:text-2xl ${ROW} ${FOCUS}`}
         >
           Start
         </button>
@@ -283,7 +296,7 @@ export function StartScreen() {
           <button
             type="button"
             onClick={() => avatarDialog.current?.close()}
-            className={`cursor-pointer rounded-sm px-1 py-2 font-bold text-blue ${FOCUS}`}
+            className={`min-h-11 cursor-pointer rounded-sm px-1 font-bold text-blue ${FOCUS}`}
           >
             Close
           </button>
@@ -320,7 +333,7 @@ export function StartScreen() {
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} className="mt-2 font-bold text-red">
+    <p id={id} className="mt-1 text-[clamp(0.875rem,2dvh,1rem)] leading-snug font-bold text-red">
       {message}
     </p>
   );
