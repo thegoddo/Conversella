@@ -14,6 +14,7 @@ import {
 } from "./prompts";
 
 export const SESSION_SECONDS = 10 * 60;
+const HALFWAY_SECONDS = SESSION_SECONDS / 2;
 const LAST_MINUTE_SECONDS = 60;
 /** How long the character may take to finish and say goodbye after time is up. */
 const GOODBYE_SECONDS = 20;
@@ -38,6 +39,7 @@ export function startPractice({
   instructions,
   voice,
   takeNotes,
+  halfwayNote,
   progress,
   onReady,
   onTick,
@@ -49,6 +51,8 @@ export function startPractice({
   instructions: string;
   voice: string;
   takeNotes: boolean;
+  /** Tells the character to change to the second half, if there is one. */
+  halfwayNote?: string;
   progress: Progress;
   onReady: (readMouth: () => Mouth) => void;
   onTick: (secondsLeft: number) => void;
@@ -64,6 +68,7 @@ export function startPractice({
   let clock: ReturnType<typeof setInterval> | undefined;
 
   let characterTurn = false;
+  let toldHalfway = false;
   let warned = false;
   let goodbye: "not yet" | "waiting" | "asked" | "heard" = "not yet";
 
@@ -114,9 +119,13 @@ export function startPractice({
         goodbye = "waiting";
         microphone?.setMuted(true);
         sayGoodbye();
-      } else if (left <= LAST_MINUTE_SECONDS && !warned) {
+      } else if (left <= LAST_MINUTE_SECONDS) {
+        if (!warned) connection?.addNote(LAST_MINUTE);
         warned = true;
-        connection?.addNote(LAST_MINUTE);
+      } else if (left <= HALFWAY_SECONDS && halfwayNote) {
+        // Sent again after a reconnection, because that starts a new session.
+        if (!toldHalfway) connection?.addNote(halfwayNote);
+        toldHalfway = true;
       }
     }, 250);
   }

@@ -120,6 +120,36 @@ export const RESOURCES: Record<PracticeId, Record<string, Resource>> = {
     },
   },
   interview: {
+    fundamentals: {
+      name: "Questions by topic",
+      site: "roadmap.sh",
+      url: "https://roadmap.sh/questions",
+      covers: "testing yourself on the fundamentals of software and data skills",
+    },
+    "computer-science": {
+      name: "CS50x",
+      site: "Harvard University",
+      url: "https://cs50.harvard.edu/x/",
+      covers: "computer science basics: algorithms, data structures, memory and SQL",
+    },
+    web: {
+      name: "Learn web development",
+      site: "MDN",
+      url: "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      covers: "HTML, CSS, JavaScript, HTTP and how the web works",
+    },
+    "system-design": {
+      name: "The System Design Primer",
+      site: "GitHub",
+      url: "https://github.com/donnemartin/system-design-primer",
+      covers: "scaling, caching, databases, trade-offs and handling failure",
+    },
+    "explain-architecture": {
+      name: "The C4 model",
+      site: "c4model.com",
+      url: "https://c4model.com/",
+      covers: "describing a system clearly, from the big picture down to its parts",
+    },
     star: {
       name: "The STAR method, with a worksheet",
       site: "MIT Career Advising",

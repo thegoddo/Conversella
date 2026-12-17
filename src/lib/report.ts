@@ -56,9 +56,11 @@ const FOCUS: Record<PracticeId, string> = {
 - "said" is the word or phrase from a note, copied exactly, and "better" says how to make the sound: tongue, lips, voice or stress.
 - Describe General American pronunciation. The learner's accent is not a fault, so never call it bad or wrong.
 - Don't comment on grammar.`,
-  interview: `This was interview practice. Judge the content of the answers: relevance, structure, concrete examples and results. Mention grammar only where it made an answer hard to follow, and never mention accent.
-- "said" is the weak part of an answer, and "better" is a stronger version of it. Use only facts the learner gave in the conversation or the resume. Where a fact is missing, leave a gap such as "[number of customers]".
-- A mistake here is anything that would cost them with an interviewer, such as no example, no result or an answer off the question.`,
+  interview: `This was interview practice in two parts: the fundamentals of the role, then the architecture of a project from the resume. Cover both parts if both took place. Mention grammar only where it made an answer hard to follow, and never mention accent.
+- A mistake is anything that would cost them with an interviewer: a wrong or shallow explanation of a fundamental, a design choice they couldn't justify, a missing trade-off, or not saying what they did themselves.
+- "said" is the weak part of an answer, and "better" is a stronger version of it.
+- For fundamentals, "better" must be technically correct. If you aren't sure whether an answer was wrong, don't list it.
+- For their project, use only facts the learner gave in the conversation or the resume. Where a fact is missing, leave a gap such as "[number of users]".`,
 };
 
 const instructions = (practice: PracticeId) => `

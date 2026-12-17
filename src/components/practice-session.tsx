@@ -10,7 +10,7 @@ import {
   type Practice,
   type Progress,
 } from "@/lib/practice";
-import { buildPrompt, type PracticeId } from "@/lib/prompts";
+import { buildPrompt, INTERVIEW_HALFWAY, type PracticeId } from "@/lib/prompts";
 import { canReport, type Conversation } from "@/lib/report";
 import { Live2DStage } from "./live2d-stage";
 import { ProblemDialog } from "./problem-dialog";
@@ -66,6 +66,7 @@ export function PracticeSession({
       instructions: buildPrompt(practice, avatar.name, resume),
       voice: avatar.voice,
       takeNotes: practice === "us-pronunciation",
+      halfwayNote: practice === "interview" ? INTERVIEW_HALFWAY : undefined,
       progress: progress.current,
       onReady(reader) {
         readMouth.current = reader;
