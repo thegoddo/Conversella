@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Downloaded Live2D files:
+    "public/live2d/**",
   ]),
 ]);
 

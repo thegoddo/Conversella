@@ -10,9 +10,12 @@
     "typecheck": "bun --bun next typegen && bun --bun tsc --noEmit"
   },
   "dependencies": {
+    "@pixi/sound": "^6.0.1",
     "next": "16.5.2",
+    "pixi.js": "^8.13.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "untitled-pixi-live2d-engine": "1.5.3"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
