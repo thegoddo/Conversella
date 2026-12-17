@@ -13,7 +13,7 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-andika);
+  --font-sans: var(--font-plus-jakarta-sans);
 }
 
 :root {
