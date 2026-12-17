@@ -12,7 +12,7 @@ const title = `${SITE_NAME}: practice English and interviews out loud`;
 
 // Icons and the share image come from the files next to this one.
 export const metadata: Metadata = {
-  metadataBase: SITE_URL ? new URL(SITE_URL) : undefined,
+  metadataBase: new URL(SITE_URL),
   title,
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,

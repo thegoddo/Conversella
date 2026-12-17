@@ -3,6 +3,27 @@
 Practice English, job interviews and US pronunciation by talking to a Live2D
 character. Bring your own Gemini API key. Built with Next.js and Bun.
 
+**[Try it live](https://conversella.thegoddo.workers.dev)**
+
+[![Website](https://img.shields.io/website?url=https%3A%2F%2Fconversella.thegoddo.workers.dev&label=site&style=flat)](https://conversella.thegoddo.workers.dev)
+[![Last commit](https://img.shields.io/github/last-commit/thegoddo/Conversella?style=flat&color=1c77c3)](https://github.com/thegoddo/Conversella/commits/main)
+[![Commits per month](https://img.shields.io/github/commit-activity/m/thegoddo/Conversella?style=flat&color=1c77c3)](https://github.com/thegoddo/Conversella/graphs/commit-activity)
+[![Stars](https://img.shields.io/github/stars/thegoddo/Conversella?style=flat&color=1c77c3)](https://github.com/thegoddo/Conversella/stargazers)
+[![Open issues](https://img.shields.io/github/issues/thegoddo/Conversella?style=flat&color=1c77c3)](https://github.com/thegoddo/Conversella/issues)
+[![Top language](https://img.shields.io/github/languages/top/thegoddo/Conversella?style=flat&color=1c77c3)](https://github.com/thegoddo/Conversella)
+[![Code size](https://img.shields.io/github/languages/code-size/thegoddo/Conversella?style=flat&color=1c77c3)](https://github.com/thegoddo/Conversella)
+
+## At a glance
+
+| | |
+| --- | --- |
+| Practice types | 3: English, job interviews, US pronunciation |
+| Characters | 3, with live lip-sync |
+| Session length | 10 minutes, then a written report |
+| Start screen download | About 230 KB compressed |
+| Character download | 1.4 to 3.7 MB each, once per browser |
+| Running cost | Free hosting, and each learner uses their own Gemini key |
+
 ## Setup
 
 1. Run `bun install`.
@@ -72,9 +93,9 @@ its characters.
    bun run deploy
    ```
 
-4. Copy the address it prints, such as `https://conversella.yourname.workers.dev`,
-   into `SITE_URL` in `src/lib/site.ts`. Shared links need it to show their picture.
-5. Run `bun run deploy` again.
+4. If it prints a different address from the one at the top of this page, copy it
+   into `SITE_URL` in `src/lib/site.ts` and run `bun run deploy` again. Shared
+   links need it to show their picture.
 
 ### After a change
 
@@ -87,7 +108,6 @@ name first, because browsers keep the old ones for a year.
 - Browser caching is set in `public/_headers`.
 - There are no keys or secrets to set up. Each learner brings their own Gemini key.
 - Microphones only work over HTTPS, which Cloudflare provides.
-- Until `SITE_URL` is set, the build warns about `metadataBase`. It still works.
 - `wrangler dev` doesn't work under Bun. Use `bun run dev` to try changes.
 - Live2D allows individuals, and businesses with yearly sales under 10 million yen,
   to publish these characters in their own work if the credit below is shown.
