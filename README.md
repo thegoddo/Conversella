@@ -22,6 +22,19 @@ character. Bring your own Gemini API key. Built with Next.js and Bun.
    them in a folder with a new name and update `src/lib/avatars.ts`.
 3. Run `bun run dev` and open http://localhost:3000.
 
+## How a session works
+
+- The learner pastes their own Gemini API key. The browser swaps it with Google
+  for a token that starts one session, then talks to `gemini-live-1` directly.
+  The key is never saved and never reaches this app's server.
+- Resumes are read in the browser. Only their text is sent, to Gemini.
+- Sessions last 10 minutes. If one stops on a problem, the clock pauses, and
+  "Try again" carries on from the transcript so far.
+- Afterwards `gemini-4-hydrogen` writes a report on the same key. It never gives
+  scores. Quotes the learner didn't say are dropped, and links come only from the
+  checked list in `src/lib/resources.ts`. "Save as PDF" uses the browser's print.
+- Microphones need HTTPS, except on localhost.
+
 ## Commands
 
 | Command | What it does |
