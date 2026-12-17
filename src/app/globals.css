@@ -20,6 +20,11 @@
   color-scheme: light;
 }
 
+/* Saving a report as a PDF */
+@page {
+  margin: 12mm;
+}
+
 body {
   background: #fff;
   color: var(--color-ink);

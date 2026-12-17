@@ -3,8 +3,11 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { AVATARS, type AvatarId } from "@/lib/avatars";
 import type { PracticeId } from "@/lib/prompts";
+import type { Conversation } from "@/lib/report";
+import { readResume } from "@/lib/resume";
 import { AvatarPortrait } from "./avatar-portrait";
 import { PracticeSession } from "./practice-session";
+import { SessionReport } from "./session-report";
 
 const PRACTICES = [
   { id: "english", label: "English practice", wide: false },
@@ -31,15 +34,18 @@ export function StartScreen() {
   const [apiKey, setApiKey] = useState("");
   const [showKey, setShowKey] = useState(false);
   const [practice, setPractice] = useState<PracticeId | null>(null);
-  const [resume, setResume] = useState<File | null>(null);
+  const [resume, setResume] = useState<{ name: string; text: string } | null>(null);
+  const [readingResume, setReadingResume] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [started, setStarted] = useState(false);
+  const [finished, setFinished] = useState<Conversation | null>(null);
 
   const avatarDialog = useRef<HTMLDialogElement>(null);
   const avatarButton = useRef<HTMLButtonElement>(null);
   const keyInput = useRef<HTMLInputElement>(null);
   const firstPractice = useRef<HTMLInputElement>(null);
   const resumeInput = useRef<HTMLInputElement>(null);
+  const latestResume = useRef<File>(null);
 
   const selectedAvatar = AVATARS.find(({ id }) => id === avatar);
 
@@ -55,7 +61,7 @@ export function StartScreen() {
     avatarDialog.current?.close();
   }
 
-  function chooseResume(event: ChangeEvent<HTMLInputElement>) {
+  async function chooseResume(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     // Cleared so that picking the same file again still fires a change.
     event.target.value = "";
@@ -78,7 +84,26 @@ export function StartScreen() {
       }));
       return;
     }
-    setResume(file);
+
+    latestResume.current = file;
+    setResume(null);
+    setReadingResume(true);
+    const text = await readResume(file).catch(() => null);
+    // Another file was picked while this one was being read.
+    if (latestResume.current !== file) return;
+
+    setReadingResume(false);
+    if (text) {
+      setResume({ name: file.name, text });
+      return;
+    }
+    setErrors((current) => ({
+      ...current,
+      resume:
+        text === null
+          ? "That PDF couldn’t be opened. Check that it isn’t damaged or locked with a password."
+          : "That PDF has no text to read. It may be a scan, so export your resume as a PDF instead.",
+    }));
   }
 
   function removeResume() {
@@ -95,7 +120,9 @@ export function StartScreen() {
     if (!apiKey.trim()) missing.apiKey = "Enter your Gemini API key.";
     if (!practice) missing.practice = "Choose what you want to practice.";
     if (practice === "interview" && !resume) {
-      missing.resume = "Upload your resume to start interview practice.";
+      missing.resume = readingResume
+        ? "Your resume is still being read. Try again in a moment."
+        : "Upload your resume to start interview practice.";
     }
     setErrors(missing);
 
@@ -108,11 +135,23 @@ export function StartScreen() {
   }
 
   if (started && selectedAvatar && selectedPractice) {
-    return (
+    const session = {
+      avatar: selectedAvatar,
+      practice: selectedPractice.id,
+      apiKey: apiKey.trim(),
+      resume: resume?.text,
+      onLeave() {
+        setStarted(false);
+        setFinished(null);
+      },
+    };
+    return finished ? (
+      <SessionReport {...session} conversation={finished} />
+    ) : (
       <PracticeSession
-        avatar={selectedAvatar}
+        {...session}
         title={selectedPractice.label}
-        onEnd={() => setStarted(false)}
+        onReport={setFinished}
       />
     );
   }
@@ -259,7 +298,9 @@ export function StartScreen() {
                 Upload new resume
               </label>
               <p id="resume-hint" className="truncate text-sm">
-                {resume ? resume.name : "PDF, required for interview practice"}
+                {readingResume
+                  ? "Reading your resume…"
+                  : (resume?.name ?? "PDF, required for interview practice")}
               </p>
             </div>
             {resume && (
