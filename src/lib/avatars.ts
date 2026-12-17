@@ -20,6 +20,7 @@ export const AVATARS = [
   {
     id: "kei",
     name: "Kei",
+    voice: "Aoede",
     model: "/live2d/kei/kei_vowels_pro.model3.json",
     mouth: { open: "ParamMouthOpenY", vowels: VOWELS },
     frame: { top: 0.03, bottom: 1, width: 0.76 },
@@ -27,6 +28,7 @@ export const AVATARS = [
   {
     id: "haru-receptionist",
     name: "Haru",
+    voice: "Kore",
     model: "/live2d/haru-receptionist/haru_greeter_t05.model3.json",
     idle: "motion/haru_g_idle.motion3.json",
     mouth: { open: "ParamMouthOpenY" },
@@ -35,6 +37,7 @@ export const AVATARS = [
   {
     id: "chitose",
     name: "Chitose",
+    voice: "Charon",
     model: "/live2d/chitose/chitose.model3.json",
     mouth: { open: "PARAM_MOUTH_OPEN_Y" },
     frame: { top: 0.03, bottom: 0.55, width: 0.4 },
@@ -42,6 +45,8 @@ export const AVATARS = [
 ] as const satisfies readonly {
   id: string;
   name: string;
+  /** One of Gemini's preset voices. */
+  voice: string;
   model: string;
   /** Idle animation, for models whose own settings don't name one. */
   idle?: string;
