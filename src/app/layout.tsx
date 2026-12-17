@@ -18,6 +18,7 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   openGraph: {
     type: "website",
+    url: "/",
     siteName: SITE_NAME,
     title,
     description: SITE_DESCRIPTION,
