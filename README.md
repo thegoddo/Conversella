@@ -7,7 +7,8 @@ character. Bring your own Gemini API key. Built with Next.js and Bun.
 
 1. Run `bun install`.
 2. Add the Live2D files. They are licensed downloads, so they aren't in Git.
-   Accept Live2D's terms, then copy these into `public/live2d/`:
+   If you have the backup zip, see [Moving to a new computer](#moving-to-a-new-computer).
+   Otherwise accept Live2D's terms, then copy these into `public/live2d/`:
 
    | Copy | From | To |
    | --- | --- | --- |
@@ -43,8 +44,87 @@ character. Bring your own Gemini API key. Built with Next.js and Bun.
 | Command | What it does |
 | --- | --- |
 | `bun run dev` | Start the development server |
-| `bun run build`, `bun run start` | Build and serve the production version |
+| `bun run build` | Build the site into `out/` |
+| `bun run deploy` | Build, then publish the site to Cloudflare |
 | `bun run lint`, `bun run typecheck` | Check the code |
+
+## Deployment
+
+The site is plain files with no server, so it runs on Cloudflare's free plan.
+`bun run build` puts everything in `out/`, about 12 MB including the characters.
+
+**Deploy from a computer that has the Live2D files.** They aren't in Git, so don't
+connect Cloudflare to the GitHub repository: that build would go online without
+its characters.
+
+### First time
+
+1. Create a free account at https://dash.cloudflare.com/sign-up.
+2. Sign in from the project folder. This opens your browser:
+
+   ```sh
+   bun --bun wrangler login
+   ```
+
+3. Build and publish the site. This makes it public:
+
+   ```sh
+   bun run deploy
+   ```
+
+4. Copy the address it prints, such as `https://conversella.yourname.workers.dev`,
+   into `SITE_URL` in `src/lib/site.ts`. Shared links need it to show their picture.
+5. Run `bun run deploy` again.
+
+### After a change
+
+Run `bun run deploy`. If you replaced a character's files, give them a new folder
+name first, because browsers keep the old ones for a year.
+
+### Good to know
+
+- The site's name on Cloudflare is `name` in `wrangler.jsonc`.
+- Browser caching is set in `public/_headers`.
+- There are no keys or secrets to set up. Each learner brings their own Gemini key.
+- Microphones only work over HTTPS, which Cloudflare provides.
+- Until `SITE_URL` is set, the build warns about `metadataBase`. It still works.
+- `wrangler dev` doesn't work under Bun. Use `bun run dev` to try changes.
+- Live2D allows individuals, and businesses with yearly sales under 10 million yen,
+  to publish these characters in their own work if the credit below is shown.
+  Check [their terms](https://www.live2d.com/en/learn/sample/model-terms/) before
+  using them for a larger company.
+
+## Moving to a new computer
+
+The code comes from Git. The Live2D files come from a backup,
+`conversella-live2d.zip`, which also has the portraits. Keep it somewhere private,
+such as your own Drive, and don't share a public link: Live2D doesn't allow
+passing its files on by themselves.
+
+### Restore
+
+1. Install [Git](https://git-scm.com/) and [Bun](https://bun.sh/).
+2. Clone or copy the project, open a terminal in its folder and run `bun install`.
+3. Put `conversella-live2d.zip` in the project folder and unpack it there:
+
+   ```sh
+   tar -xf conversella-live2d.zip
+   ```
+
+   On Linux use `unzip conversella-live2d.zip`. The files land in `public/live2d/`.
+4. Delete the zip from the project folder, then run `bun run dev` and check that
+   each character appears.
+5. To publish from the new computer, run `bun --bun wrangler login` once, then
+   `bun run deploy`.
+
+### Make a new backup
+
+Do this after adding or changing a character. Run it from the project folder in
+Windows PowerShell, then move the zip to your Drive:
+
+```powershell
+& "$env:SystemRoot\System32\tar.exe" -a -cf conversella-live2d.zip public/live2d
+```
 
 ## Credits
 
