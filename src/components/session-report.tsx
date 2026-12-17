@@ -6,6 +6,7 @@ import { SessionError, type Problem } from "@/lib/problem";
 import type { PracticeId } from "@/lib/prompts";
 import { writeReport, type Conversation, type Report } from "@/lib/report";
 import type { Resource } from "@/lib/resources";
+import { deleteSaved, saveConversation } from "@/lib/saved";
 import { AvatarPortrait } from "./avatar-portrait";
 import { ProblemDialog } from "./problem-dialog";
 
@@ -37,6 +38,7 @@ export function SessionReport({
   apiKey,
   resume,
   conversation,
+  savedAt,
   onLeave,
 }: {
   avatar: Avatar;
@@ -44,21 +46,30 @@ export function SessionReport({
   apiKey: string;
   resume?: string;
   conversation: Conversation;
+  /** Set when this conversation was saved earlier, in this browser. */
+  savedAt?: string;
   onLeave: () => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const [date] = useState(() => new Date());
+  const [date] = useState(() => (savedAt ? new Date(savedAt) : new Date()));
   const [attempt, setAttempt] = useState(1);
   const [report, setReport] = useState<Report | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
+  const [wait, setWait] = useState<number | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
   const { title } = WORDING[practice];
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    writeReport({ apiKey, practice, conversation, resume, signal }).then(
+    const onWait = (seconds: number | null) => {
+      if (!signal.aborted) setWait(seconds);
+    };
+    writeReport({ apiKey, practice, conversation, resume, signal, onWait }).then(
       (written) => {
-        if (!signal.aborted) setReport(written);
+        if (signal.aborted) return;
+        setReport(written);
+        if (savedAt) deleteSaved(savedAt);
       },
       (error) => {
         if (signal.aborted) return;
@@ -67,7 +78,7 @@ export function SessionReport({
       },
     );
     return () => controller.abort();
-  }, [attempt, apiKey, practice, conversation, resume]);
+  }, [attempt, apiKey, practice, conversation, resume, savedAt]);
 
   useEffect(() => heading.current?.focus(), [report]);
 
@@ -81,7 +92,17 @@ export function SessionReport({
     };
   }, [title, date]);
 
+  function saveForLater() {
+    if (savedAt || saveConversation({ avatar: avatar.id, practice, conversation })) {
+      onLeave();
+    } else {
+      setSaveFailed(true);
+    }
+  }
+
   if (!report) {
+    const skip = { label: "Skip the report", onClick: onLeave };
+    const save = { label: "Save for later", onClick: saveForLater };
     return (
       <main className="flex h-dvh flex-col items-center justify-center gap-5 bg-sky/15 px-6 text-center">
         <div className="size-32">
@@ -96,14 +117,35 @@ export function SessionReport({
             Writing your report…
           </h1>
           <p className="mt-2">Keep this page open until it’s ready.</p>
+          <p className="mx-auto mt-4 max-w-md text-sm text-pretty">
+            {wait === null
+              ? "Free Gemini keys have a limit for each minute. If yours reaches it, we’ll wait and try again for you."
+              : `Your Gemini key has reached its limit for this minute. Trying again in about ${wait} seconds.`}{" "}
+            {savedAt
+              ? "Your conversation stays saved in this browser until then."
+              : "Or save the conversation in this browser and create the report another day."}
+          </p>
+          {saveFailed && (
+            <p className="mt-4 font-bold text-red">
+              This browser couldn’t save the conversation. Keep this page open instead.
+            </p>
+          )}
         </div>
-        <button
-          type="button"
-          onClick={onLeave}
-          className={`rounded-sm font-bold text-blue underline underline-offset-3 ${FOCUS} min-h-11 cursor-pointer px-1`}
-        >
-          Skip the report
-        </button>
+        <div className="flex flex-wrap justify-center gap-x-6">
+          {/* A saved one can be deleted from the list, so it has nothing to skip. */}
+          {(savedAt ? [save] : saveFailed ? [skip] : [save, skip]).map(
+            ({ label, onClick }) => (
+              <button
+                key={label}
+                type="button"
+                onClick={onClick}
+                className={`rounded-sm font-bold text-blue underline underline-offset-3 ${FOCUS} min-h-11 cursor-pointer px-1`}
+              >
+                {label}
+              </button>
+            ),
+          )}
+        </div>
         {problem && (
           <ProblemDialog
             problem={problem}
@@ -111,7 +153,7 @@ export function SessionReport({
               setProblem(null);
               setAttempt(attempt + 1);
             }}
-            leave={{ label: "Skip the report", onClick: onLeave }}
+            leave={saveFailed ? skip : save}
           />
         )}
       </main>

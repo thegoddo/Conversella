@@ -5,6 +5,10 @@ import { RESOURCES, type Resource } from "./resources";
 
 const MODEL = "gemini-4-hydrogen";
 const TIMEOUT_MS = 90_000;
+/** Extra tries when the key reaches its limit for the minute. */
+const RETRIES = 2;
+/** The wait when Google doesn't say how long, and the longest one accepted. */
+const MINUTE = 60;
 /** Below this there is too little to say anything fair about. */
 const MIN_LEARNER_WORDS = 25;
 
@@ -155,20 +159,64 @@ function check(draft: Draft, practice: PracticeId, conversation: Conversation): 
   };
 }
 
-/** Writes the report with a Gemini text model, on the learner's own key. */
-export async function writeReport({
-  apiKey,
-  practice,
-  conversation,
-  resume,
-  signal,
-}: {
+type Request = {
   apiKey: string;
   practice: PracticeId;
   conversation: Conversation;
   resume?: string;
   signal: AbortSignal;
+};
+
+/**
+ * Writes the report, waiting and trying again if the key has reached its limit
+ * for the minute. Other problems, such as the limit for the day, stop it.
+ */
+export async function writeReport({
+  onWait,
+  ...request
+}: Request & {
+  /** Gets the seconds until the next try, then null when that try starts. */
+  onWait: (seconds: number | null) => void;
 }): Promise<Report> {
+  for (let retriesLeft = RETRIES; ; retriesLeft--) {
+    try {
+      return await askForReport(request);
+    } catch (error) {
+      const busy = error instanceof SessionError && error.problem === "busy";
+      if (!busy || retriesLeft === 0) throw error;
+      // One second more, so the try doesn't land just before the limit resets.
+      const seconds = Math.ceil(error.retryAfter ?? MINUTE) + 1;
+      if (seconds > MINUTE + 1) throw error;
+      onWait(seconds);
+      await pause(seconds, request.signal);
+      onWait(null);
+    }
+  }
+}
+
+function pause(seconds: number, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    signal.throwIfAborted();
+    const stop = () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", stop);
+      resolve();
+    }, seconds * 1000);
+    signal.addEventListener("abort", stop, { once: true });
+  });
+}
+
+/** Asks a Gemini text model for the report once, on the learner's own key. */
+async function askForReport({
+  apiKey,
+  practice,
+  conversation,
+  resume,
+  signal,
+}: Request): Promise<Report> {
   const timeout = AbortSignal.timeout(TIMEOUT_MS);
   const body = {
     systemInstruction: { parts: [{ text: instructions(practice).trim() }] },

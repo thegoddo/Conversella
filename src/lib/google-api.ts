@@ -30,7 +30,9 @@ export async function askGoogle<Reply>(
   if (response.status === 401 || response.status === 403) {
     throw new SessionError("key", detail);
   }
+  const delay = /"retryDelay":\s*"([\d.]+)s"/.exec(detail)?.[1];
+  const retryAfter = delay ? Number(delay) : undefined;
   const problem = findProblem(detail);
-  if (problem !== "connection") throw new SessionError(problem, detail);
-  throw new SessionError(response.status === 429 ? "busy" : "service", detail);
+  if (problem !== "connection") throw new SessionError(problem, detail, retryAfter);
+  throw new SessionError(response.status === 429 ? "busy" : "service", detail, retryAfter);
 }

@@ -13,6 +13,8 @@ export class SessionError extends Error {
   constructor(
     readonly problem: Problem,
     detail: string,
+    /** How many seconds Google asked to wait, when it said so. */
+    readonly retryAfter?: number,
   ) {
     super(detail);
     this.name = "SessionError";
@@ -21,6 +23,8 @@ export class SessionError extends Error {
 
 /** Works out what went wrong from the words Google sends with an error. */
 export function findProblem(detail: string): Problem {
+  // First, because every limit error links to a page called "rate-limits".
+  if (/per.?day/i.test(detail)) return "limit";
   if (/per.?minute|rate.?limit|too.?many|concurrent/i.test(detail)) return "busy";
   // "You exceeded your current quota" can mean the minute or the day, so the
   // pop-up for this one covers both.

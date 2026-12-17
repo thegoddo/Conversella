@@ -1,12 +1,21 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import { AVATARS, type AvatarId } from "@/lib/avatars";
 import type { PracticeId } from "@/lib/prompts";
 import type { Conversation } from "@/lib/report";
 import { readResume } from "@/lib/resume";
+import { parseSaved, readSaved, watchSaved, type Saved } from "@/lib/saved";
 import { AvatarPortrait } from "./avatar-portrait";
 import { PracticeSession } from "./practice-session";
+import { SavedConversations } from "./saved-conversations";
 import { SessionReport } from "./session-report";
 
 const PRACTICES = [
@@ -14,6 +23,10 @@ const PRACTICES = [
   { id: "interview", label: "Interview practice", wide: false },
   { id: "us-pronunciation", label: "Practice US pronunciation", wide: true },
 ] as const satisfies { id: PracticeId; label: string; wide: boolean }[];
+
+const LABELS = Object.fromEntries(
+  PRACTICES.map(({ id, label }) => [id, label]),
+) as Record<PracticeId, string>;
 
 type Errors = Partial<Record<"avatar" | "apiKey" | "practice" | "resume", string>>;
 
@@ -39,6 +52,10 @@ export function StartScreen() {
   const [errors, setErrors] = useState<Errors>({});
   const [started, setStarted] = useState(false);
   const [finished, setFinished] = useState<Conversation | null>(null);
+  const [opened, setOpened] = useState<Saved | null>(null);
+
+  const stored = useSyncExternalStore(watchSaved, readSaved, () => "");
+  const saved = useMemo(() => parseSaved(stored), [stored]);
 
   const avatarDialog = useRef<HTMLDialogElement>(null);
   const avatarButton = useRef<HTMLButtonElement>(null);
@@ -132,6 +149,29 @@ export function StartScreen() {
     else if (missing.resume) resumeInput.current?.focus();
 
     setStarted(Object.keys(missing).length === 0);
+  }
+
+  function openSaved(item: Saved) {
+    if (apiKey.trim()) {
+      setOpened(item);
+      return;
+    }
+    setErrors({ apiKey: "Enter your Gemini API key, then create the report." });
+    keyInput.current?.focus();
+  }
+
+  const openedAvatar = AVATARS.find(({ id }) => id === opened?.avatar);
+  if (opened && openedAvatar) {
+    return (
+      <SessionReport
+        avatar={openedAvatar}
+        practice={opened.practice}
+        apiKey={apiKey.trim()}
+        conversation={opened.conversation}
+        savedAt={opened.savedAt}
+        onLeave={() => setOpened(null)}
+      />
+    );
   }
 
   if (started && selectedAvatar && selectedPractice) {
@@ -323,6 +363,10 @@ export function StartScreen() {
         >
           Start
         </button>
+
+        {saved.length > 0 && (
+          <SavedConversations saved={saved} labels={LABELS} onOpen={openSaved} />
+        )}
       </form>
 
       <dialog
