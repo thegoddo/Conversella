@@ -1,28 +1,50 @@
 # Conversella
 
-Practice English, job interviews and US pronunciation by talking to a Live2D
-character. Bring your own Gemini API key. Built with Next.js and Bun.
+Practice English, job interviews and US pronunciation out loud, with a Live2D
+character who listens, answers and lip-syncs in real time. After 10 minutes you
+get a written report on what went well and what to work on.
 
-**[Try it live](https://conversella.thegoddo.workers.dev)**
+**[Try it live](https://conversella.thegoddo.workers.dev)** with your own
+[Gemini API key](https://aistudio.google.com/apikey).
 
 [![Website](https://img.shields.io/website?url=https%3A%2F%2Fconversella.thegoddo.workers.dev&label=site&style=flat)](https://conversella.thegoddo.workers.dev)
 [![Last commit](https://img.shields.io/github/last-commit/thegoddo/Conversella?style=flat&color=1c77c3)](https://github.com/thegoddo/Conversella/commits/main)
-[![Commits per month](https://img.shields.io/github/commit-activity/m/thegoddo/Conversella?style=flat&color=1c77c3)](https://github.com/thegoddo/Conversella/graphs/commit-activity)
-[![Stars](https://img.shields.io/github/stars/thegoddo/Conversella?style=flat&color=1c77c3)](https://github.com/thegoddo/Conversella/stargazers)
-[![Open issues](https://img.shields.io/github/issues/thegoddo/Conversella?style=flat&color=1c77c3)](https://github.com/thegoddo/Conversella/issues)
-[![Top language](https://img.shields.io/github/languages/top/thegoddo/Conversella?style=flat&color=1c77c3)](https://github.com/thegoddo/Conversella)
-[![Code size](https://img.shields.io/github/languages/code-size/thegoddo/Conversella?style=flat&color=1c77c3)](https://github.com/thegoddo/Conversella)
 
-## At a glance
+<img src="docs/demo.webp" width="400" alt="Demo: picking Haru, talking about the weekend while Haru corrects a past tense mistake, then reading the written report">
 
-| | |
-| --- | --- |
-| Practice types | 3: English, job interviews, US pronunciation |
-| Characters | 3, with live lip-sync |
-| Session length | 10 minutes, then a written report |
-| Start screen download | About 230 KB compressed |
-| Character download | 1.4 to 3.7 MB each, once per browser |
-| Running cost | Free hosting, and each learner uses their own Gemini key |
+*A sample conversation, shown without sound.*
+
+## What it does
+
+- **English:** a conversation partner who corrects one mistake at a time.
+- **Interviews:** five minutes on the fundamentals of the role, then five on the
+  architecture of a project from your resume.
+- **US pronunciation:** a coach who models each sound and notes what it hears for
+  the report.
+
+## How it's built
+
+There is no backend. The site is static files, and the browser talks to Gemini
+directly.
+
+- **Live voice:** an AudioWorklet sends the microphone in 40 ms pieces over a
+  WebSocket to Gemini Live. Replies are queued so they play without gaps, and stop
+  at once when the learner interrupts.
+  ([`live-audio.ts`](src/lib/live-audio.ts), [`gemini-live.ts`](src/lib/gemini-live.ts))
+- **Lip-sync from sound:** the mouth opens with the volume. On Kei, it also takes
+  vowel shapes, matched from the energy in four frequency bands.
+  ([`lip-sync.ts`](src/lib/lip-sync.ts))
+- **Reports that check themselves:** the model has to quote the learner. Code
+  compares each quote with the transcript, or with the coach's notes for
+  pronunciation, and drops any mistake whose quote isn't there. Links can only come
+  from a fixed list. ([`report.ts`](src/lib/report.ts))
+- **Recovery:** if the connection drops, the clock pauses, and "Try again" gives
+  Gemini the transcript so far so it can carry on.
+  ([`practice.ts`](src/lib/practice.ts))
+- **Private keys:** your key is sent only to Google and never saved. Each live
+  connection uses a single-use token instead of the key.
+
+Built with Next.js, TypeScript, PixiJS, Live2D and Bun, and hosted on Cloudflare.
 
 ## Setup
 
