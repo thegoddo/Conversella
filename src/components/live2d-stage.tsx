@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Application } from "pixi.js";
-import type { CubismInternalModel } from "untitled-pixi-live2d-engine/cubism";
+import type { CubismInternalModel, Live2DModel } from "untitled-pixi-live2d-engine/cubism";
 import type { Avatar, MouthRig } from "@/lib/avatars";
 import { CLOSED_MOUTH, type Mouth, type Vowel } from "@/lib/lip-sync";
 import { loadLive2D } from "@/lib/live2d";
@@ -93,6 +93,9 @@ export function Live2DStage({
         destroy();
       };
 
+      await settleIntoIdle(model);
+      if (cancelled) return;
+
       app.stage.addChild(model);
       app.canvas.setAttribute("aria-hidden", "true");
       box.append(app.canvas);
@@ -123,6 +126,20 @@ export function Live2DStage({
       </p>
     </div>
   );
+}
+
+/**
+ * Gets the model into its idle pose before anyone sees it. Haru has two sets of
+ * arms, and would otherwise start with the wrong ones and fade between them.
+ */
+async function settleIntoIdle(model: Live2DModel) {
+  const { internalModel } = model;
+  // Does nothing for a model without an idle animation.
+  await internalModel.motionManager.startRandomMotion("Idle", 1);
+  if (model.destroyed) return;
+  // The first update picks the arms, and the next one finishes the fade.
+  internalModel.update(1, 0);
+  model.update(1000);
 }
 
 /** The model's settings file, with the idle animation filled in if it has none. */
