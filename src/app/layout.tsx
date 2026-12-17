@@ -11,7 +11,7 @@ const andika = Andika({
 
 export const metadata: Metadata = {
   title: "Conversella",
-  description: "Practise English, interviews and UK pronunciation out loud.",
+  description: "Practice English, interviews and US pronunciation out loud.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

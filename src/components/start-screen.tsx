@@ -6,7 +6,7 @@ import { AVATARS, AvatarPortrait, type AvatarId } from "./avatar";
 const PRACTICES = [
   { id: "english", label: "English practice", wide: false },
   { id: "interview", label: "Interview practice", wide: false },
-  { id: "uk-pronunciation", label: "Practice UK pronunciation", wide: true },
+  { id: "us-pronunciation", label: "Practice US pronunciation", wide: true },
 ] as const;
 
 type PracticeId = (typeof PRACTICES)[number]["id"];
@@ -86,11 +86,15 @@ export function StartScreen() {
     if (!avatar) missing.avatar = "Select an avatar to talk to.";
     if (!apiKey.trim()) missing.apiKey = "Enter your Gemini API key.";
     if (!practice) missing.practice = "Choose what you want to practice.";
+    if (practice === "interview" && !resume) {
+      missing.resume = "Upload your resume to start interview practice.";
+    }
     setErrors(missing);
 
     if (missing.avatar) avatarButton.current?.focus();
     else if (missing.apiKey) keyInput.current?.focus();
     else if (missing.practice) firstPractice.current?.focus();
+    else if (missing.resume) resumeInput.current?.focus();
 
     // TODO: open the live session here once that screen exists.
     setReady(Object.keys(missing).length === 0);
@@ -194,6 +198,8 @@ export function StartScreen() {
                   onChange={() => {
                     setPractice(id);
                     edited("practice");
+                    // Only interview practice needs a resume.
+                    edited("resume");
                   }}
                   className="sr-only"
                 />
@@ -225,7 +231,7 @@ export function StartScreen() {
                 Upload new resume
               </label>
               <p id="resume-hint" className="truncate text-sm">
-                {resume ? resume.name : "Optional PDF, for interview practice"}
+                {resume ? resume.name : "PDF, required for interview practice"}
               </p>
             </div>
             {resume && (
