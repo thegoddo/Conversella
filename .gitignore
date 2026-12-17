@@ -36,9 +36,14 @@ yarn-error.log*
 # vercel
 .vercel
 
+# cloudflare
+.wrangler/
+.dev.vars*
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
 
 # Live2D models and Cubism Core: licensed downloads, not ours to redistribute
 /public/live2d/
+conversella-live2d.zip

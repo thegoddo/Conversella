@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
-import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -10,9 +10,9 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 const title = `${SITE_NAME}: practice English and interviews out loud`;
 
-// Icons and the share image come from the files next to this one. Vercel supplies
-// the site's address for them. On any other host, set `metadataBase` here.
+// Icons and the share image come from the files next to this one.
 export const metadata: Metadata = {
+  metadataBase: SITE_URL ? new URL(SITE_URL) : undefined,
   title,
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,

@@ -1,20 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-  // Keep the characters in the visitor's browser, so they download only once.
-  async headers() {
-    return [
-      {
-        source: "/live2d/:path*",
-        headers: [
-          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
-        ],
-      },
-    ];
-  },
+  // Builds plain files into `out`. The app needs no server, because browsers talk
+  // to Gemini directly. Response headers are in `public/_headers`.
+  output: "export",
   turbopack: {
     rules: {
       "*.css": {

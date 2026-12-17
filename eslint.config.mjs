@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Cloudflare's temporary files:
+    ".wrangler/**",
     // Downloaded Live2D files:
     "public/live2d/**",
   ]),

@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "bun --bun next dev",
     "build": "bun --bun next build",
-    "start": "bun --bun next start",
+    "deploy": "bun run build && bun --bun wrangler deploy",
     "lint": "bun --bun eslint",
     "typecheck": "bun --bun next typegen && bun --bun tsc --noEmit"
   },
@@ -26,7 +26,8 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.175.0"
   },
   "packageManager": "bun@1.4.2",
   "ignoreScripts": [
