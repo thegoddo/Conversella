@@ -1,15 +1,17 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { AVATARS, AvatarPortrait, type AvatarId } from "./avatar";
+import { AVATARS, type AvatarId } from "@/lib/avatars";
+import type { PracticeId } from "@/lib/prompts";
+import { AvatarPortrait } from "./avatar-portrait";
+import { PracticeSession } from "./practice-session";
 
 const PRACTICES = [
   { id: "english", label: "English practice", wide: false },
   { id: "interview", label: "Interview practice", wide: false },
   { id: "us-pronunciation", label: "Practice US pronunciation", wide: true },
-] as const;
+] as const satisfies { id: PracticeId; label: string; wide: boolean }[];
 
-type PracticeId = (typeof PRACTICES)[number]["id"];
 type Errors = Partial<Record<"avatar" | "apiKey" | "practice" | "resume", string>>;
 
 const MAX_RESUME_MB = 10;
@@ -25,7 +27,7 @@ export function StartScreen() {
   const [practice, setPractice] = useState<PracticeId | null>(null);
   const [resume, setResume] = useState<File | null>(null);
   const [errors, setErrors] = useState<Errors>({});
-  const [ready, setReady] = useState(false);
+  const [started, setStarted] = useState(false);
 
   const avatarDialog = useRef<HTMLDialogElement>(null);
   const avatarButton = useRef<HTMLButtonElement>(null);
@@ -35,15 +37,15 @@ export function StartScreen() {
 
   const selectedAvatar = AVATARS.find(({ id }) => id === avatar);
 
-  /** Any edit clears that field's error and the "ready" message. */
-  function edited(field: keyof Errors) {
+  const selectedPractice = PRACTICES.find(({ id }) => id === practice);
+
+  function clearError(field: keyof Errors) {
     setErrors((current) => ({ ...current, [field]: undefined }));
-    setReady(false);
   }
 
   function chooseAvatar(id: AvatarId) {
     setAvatar(id);
-    edited("avatar");
+    clearError("avatar");
     avatarDialog.current?.close();
   }
 
@@ -53,7 +55,7 @@ export function StartScreen() {
     event.target.value = "";
     if (!file) return;
 
-    edited("resume");
+    clearError("resume");
     const isPdf =
       file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
     if (!isPdf) {
@@ -75,7 +77,7 @@ export function StartScreen() {
 
   function removeResume() {
     setResume(null);
-    edited("resume");
+    clearError("resume");
     resumeInput.current?.focus();
   }
 
@@ -96,8 +98,17 @@ export function StartScreen() {
     else if (missing.practice) firstPractice.current?.focus();
     else if (missing.resume) resumeInput.current?.focus();
 
-    // TODO: open the live session here once that screen exists.
-    setReady(Object.keys(missing).length === 0);
+    setStarted(Object.keys(missing).length === 0);
+  }
+
+  if (started && selectedAvatar && selectedPractice) {
+    return (
+      <PracticeSession
+        avatar={selectedAvatar}
+        title={selectedPractice.label}
+        onEnd={() => setStarted(false)}
+      />
+    );
   }
 
   return (
@@ -119,7 +130,11 @@ export function StartScreen() {
             aria-describedby={errors.avatar ? "avatar-error" : undefined}
             className={`size-48 cursor-pointer rounded-full border-2 border-blue bg-cyan/20 text-lg font-bold transition-colors hover:bg-cyan/40 sm:size-56 ${FOCUS}`}
           >
-            {avatar ? <AvatarPortrait id={avatar} /> : "Select avatar"}
+            {selectedAvatar ? (
+              <AvatarPortrait key={selectedAvatar.id} {...selectedAvatar} />
+            ) : (
+              "Select avatar"
+            )}
           </button>
           {selectedAvatar && (
             <p aria-hidden="true" className="mt-2 font-bold">
@@ -155,7 +170,7 @@ export function StartScreen() {
                 value={apiKey}
                 onChange={(event) => {
                   setApiKey(event.target.value);
-                  edited("apiKey");
+                  clearError("apiKey");
                 }}
                 placeholder="Paste your key"
                 autoComplete="off"
@@ -197,9 +212,9 @@ export function StartScreen() {
                   checked={practice === id}
                   onChange={() => {
                     setPractice(id);
-                    edited("practice");
+                    clearError("practice");
                     // Only interview practice needs a resume.
-                    edited("resume");
+                    clearError("resume");
                   }}
                   className="sr-only"
                 />
@@ -254,9 +269,6 @@ export function StartScreen() {
         >
           Start
         </button>
-        <p role="status" className="text-center">
-          {ready && "You’re all set. The practice session itself isn’t built yet."}
-        </p>
       </form>
 
       <dialog
@@ -286,13 +298,20 @@ export function StartScreen() {
                 className={`w-full cursor-pointer rounded-2xl border-2 border-transparent p-2 text-center font-bold hover:bg-cyan/20 aria-pressed:border-blue ${FOCUS}`}
               >
                 <span className="mb-2 block aspect-square">
-                  <AvatarPortrait id={id} />
+                  <AvatarPortrait id={id} name={name} />
                 </span>
                 {name}
               </button>
             </li>
           ))}
         </ul>
+        {/* Wording required by Live2D's sample data terms. */}
+        <p className="mt-5 text-sm">
+          This content uses sample data owned and copyrighted by Live2D Inc. The
+          sample data are utilized in accordance with terms and conditions set by
+          Live2D Inc. This content itself is created at the author’s sole
+          discretion.
+        </p>
       </dialog>
     </main>
   );
